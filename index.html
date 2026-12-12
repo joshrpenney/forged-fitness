@@ -289,7 +289,7 @@ onAuthStateChanged(auth,async user=>{
    const hasLocal=!!(localData&&(localData.workouts?.length||localData.measurements?.length||localData.goals?.length||localData.programmes?.length));
    if(hasLocal&&confirm('A cloud backup exists. Press OK to load cloud data, or Cancel to keep this device data and upload it to the cloud.')){
     applyingCloud=true;localStorage.setItem('forgedData',JSON.stringify(cloud));db={...blank(),...cloud,exercises:mergeExerciseCatalog(cloud)};renderAll();applyingCloud=false;
-   }else if(!hasLocal){applyingCloud=true;localStorage.setItem('forgedData',JSON.stringify(cloud));db={...blank(),...cloud};renderAll();applyingCloud=false;}
+   }else if(!hasLocal){applyingCloud=true;localStorage.setItem('forgedData',JSON.stringify(cloud));db={...blank(),...cloud,exercises:mergeExerciseCatalog(cloud)};renderAll();applyingCloud=false;}
    else{await setDoc(userDoc(),{data:db,updatedAt:serverTimestamp()},{merge:true});}
   }else{await setDoc(userDoc(),{data:db,updatedAt:serverTimestamp()},{merge:true});}
   el('syncState').textContent='Cloud synced';

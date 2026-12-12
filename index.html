@@ -170,6 +170,7 @@ const exerciseId=name=>"lib-"+name.toLowerCase().replace(/[^a-z0-9]+/g,"-").repl
 const blank=()=>({profile:{name:"",units:"kg"},exercises:defaultExercises.map(e=>({id:oldExerciseIds.find(x=>x.name===e[0])?.id||exerciseId(e[0]),name:e[0],muscle:e[1],equipment:e[2]})),programmes:[],workouts:[],measurements:[],goals:[],prs:[],prHistory:[]});
 let db=load(), activeWorkout=[];
 function load(){try{const saved=JSON.parse(localStorage.getItem("forgedData")||"{}"),base=blank(),items=Array.isArray(saved.exercises)?saved.exercises:base.exercises,byName=new Map(items.map(e=>[e.name.toLowerCase(),e]));base.exercises.forEach(seed=>{const existing=byName.get(seed.name.toLowerCase());if(existing){if(!existing.equipment)existing.equipment=seed.equipment;if(!existing.muscle)existing.muscle=seed.muscle}else items.push(seed)});return {...base,...saved,exercises:items}}catch{return blank()}}
+function mergeExerciseCatalog(data){const items=Array.isArray(data?.exercises)?data.exercises:[],byName=new Map(items.map(e=>[e.name.toLowerCase(),e]));blank().exercises.forEach(seed=>{const existing=byName.get(seed.name.toLowerCase());if(existing){if(!existing.equipment)existing.equipment=seed.equipment;if(!existing.muscle)existing.muscle=seed.muscle}else items.push(seed)});return items}
 function persist(){localStorage.setItem("forgedData",JSON.stringify(db));if(window.forgedCloudSave)window.forgedCloudSave(db);renderAll()}
 function toast(msg){$("toast").textContent=msg;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2300)}
 const navItems=[["dashboard","⌂","Home"],["training","▤","Train"],["progress","◒","Progress"],["more","···","More"]];
@@ -287,7 +288,7 @@ onAuthStateChanged(auth,async user=>{
    const localData=localRaw?JSON.parse(localRaw):null;
    const hasLocal=!!(localData&&(localData.workouts?.length||localData.measurements?.length||localData.goals?.length||localData.programmes?.length));
    if(hasLocal&&confirm('A cloud backup exists. Press OK to load cloud data, or Cancel to keep this device data and upload it to the cloud.')){
-    applyingCloud=true;localStorage.setItem('forgedData',JSON.stringify(cloud));db={...blank(),...cloud};renderAll();applyingCloud=false;
+    applyingCloud=true;localStorage.setItem('forgedData',JSON.stringify(cloud));db={...blank(),...cloud,exercises:mergeExerciseCatalog(cloud)};renderAll();applyingCloud=false;
    }else if(!hasLocal){applyingCloud=true;localStorage.setItem('forgedData',JSON.stringify(cloud));db={...blank(),...cloud};renderAll();applyingCloud=false;}
    else{await setDoc(userDoc(),{data:db,updatedAt:serverTimestamp()},{merge:true});}
   }else{await setDoc(userDoc(),{data:db,updatedAt:serverTimestamp()},{merge:true});}

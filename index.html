@@ -73,19 +73,24 @@ body{background:radial-gradient(ellipse at 50% -15%,#27251b 0%,var(--bg) 48%);le
 .bottom button b{font-size:21px}
 @media(max-width:760px){.shell{padding:13px 12px 105px}.home-hero{min-height:170px;padding:22px 19px!important}.hero-mark{right:18px;font-size:112px}.stats .card{min-height:122px;padding:15px}.top{padding:12px}.top .tag{font-size:8px}.top .btn{padding:7px 9px;font-size:12px}#training>.section-head:first-child{padding:17px 15px;align-items:flex-start}#workout>.section-head{padding:18px 16px}#workout .card{padding:16px}}
 #prs .card{border-radius:22px;background:linear-gradient(145deg,#20231d,#151713);padding:20px}#prs .stat{font-size:38px;color:#d7bd7d;font-weight:800}#prs .metric{padding:14px 0;border-bottom:1px solid var(--line)}
+
+.auth-gate{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,#282719 0%,#11130f 48%,#090a08 100%)}.auth-card{width:min(100%,520px);padding:clamp(24px,5vw,42px);border:1px solid #444235;border-radius:26px;background:linear-gradient(145deg,rgba(31,34,27,.98),rgba(17,19,15,.98));box-shadow:0 24px 80px #0008}.auth-brand{font-size:32px;letter-spacing:.2em;font-weight:900}.auth-intro{margin:38px 0 28px}.auth-intro h1{font-size:clamp(34px,8vw,48px);line-height:1.08;margin:12px 0}.auth-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}.auth-actions .btn{min-height:54px}@media(max-width:430px){.auth-actions{grid-template-columns:1fr}}
 </style>
 </head>
-<body><div class="app">
-<header class="top"><div><div class="brand">FOR<span>G</span>ED</div><div class="tag">Fitness, forged daily</div></div><div class="row"><span class="pill" id="syncState">Signed out</span><button class="btn small" id="accountBtn" type="button">Account</button><button class="btn small" id="exportBtn">Export data</button></div></header>
-<nav class="nav" id="topNav"></nav>
-<section id="accountPanel" class="card" style="display:none;max-width:520px;margin:16px auto 0;padding:18px">
-<div class="between"><h3 style="margin:0">Forged account</h3><button class="btn small" id="closeAccount" type="button">Close</button></div>
-<p class="notice">Create an account or sign in to sync your Forged data securely across devices.</p>
-<div class="field"><label for="accountEmail">Email address</label><input id="accountEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
-<div class="field"><label for="accountPassword">Password</label><input id="accountPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters"></div>
-<div class="row"><button class="btn primary" id="createAccount" type="button">Create account</button><button class="btn" id="signIn" type="button">Sign in</button><button class="btn danger" id="signOut" type="button" style="display:none">Sign out</button></div>
-<p id="accountMessage" class="notice" aria-live="polite"></p>
+<body>
+<section id="authGate" class="auth-gate">
+ <div class="auth-card">
+  <div class="brand auth-brand">FOR<span>G</span>ED</div><div class="tag">FITNESS, FORGED DAILY</div>
+  <div class="auth-intro"><div class="tag">YOUR TRAINING. YOUR PROGRESS.</div><h1>Build strength.<br><span class="gold">Track progress.</span></h1><p class="notice">Sign in or create your account to access your personal training space.</p></div>
+  <div class="field"><label for="accountEmail">Email address</label><input id="accountEmail" type="email" autocomplete="username" placeholder="you@example.com"></div>
+  <div class="field"><label for="accountPassword">Password</label><input id="accountPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters"></div>
+  <div class="auth-actions"><button class="btn primary" id="signIn" type="button">Sign in</button><button class="btn" id="createAccount" type="button">Create account</button></div>
+  <p id="accountMessage" class="notice" aria-live="polite">Checking your sign-in status…</p>
+ </div>
 </section>
+<div class="app" id="forgedApp" style="display:none">
+<header class="top"><div><div class="brand">FOR<span>G</span>ED</div><div class="tag">Fitness, forged daily</div></div><div class="row"><span class="pill" id="syncState">Cloud synced</span><button class="btn small" id="exportBtn">Export data</button></div></header>
+<nav class="nav" id="topNav"></nav>
 <main class="shell">
 <section id="dashboard" class="page active">
 <section class="hello home-hero"><div><div class="tag">YOUR TRAINING COMMAND CENTRE</div><h1>Build strength.<br><span class="gold">Track progress.</span></h1><p id="todayLine">Your work, measured.</p></div><div class="hero-mark" aria-hidden="true">F</div></section>
@@ -141,7 +146,7 @@ body{background:radial-gradient(ellipse at 50% -15%,#27251b 0%,var(--bg) 48%);le
 <div class="section-head"><h2>Workout history</h2><button class="btn small" onclick="exportData()">Export CSV</button></div><div id="historyList" class="list"></div>
 </section>
 <section id="profile" class="page">
-<div class="section-head"><h2>Profile & data</h2></div><div class="grid split"><div class="card"><h3>Your profile</h3><div class="field"><label>Name</label><input id="profileName" placeholder="Your name"></div><div class="field"><label>Preferred units</label><select id="profileUnits"><option value="kg">Kilograms / centimetres</option><option value="lb">Pounds / inches</option></select></div><button class="btn primary" onclick="saveProfile()">Save profile</button></div><div class="card"><h3>Data & privacy</h3><p class="notice">When you sign in, your Forged data is saved to your private Firebase account and can sync across devices. Export a backup regularly as an extra precaution.</p><div class="row"><button class="btn" onclick="exportData()">Download backup</button><button class="btn danger" onclick="clearData()">Delete all local data</button></div><hr style="border-color:var(--line);margin:18px 0"><h3>Cloud sync setup</h3><p class="notice">Forged uses its own Firebase project for account sign-in and cloud data. Your fitness records are stored under your individual account.</p></div></div>
+<div class="section-head"><h2>Profile & data</h2></div><div class="grid split"><div class="card"><h3>Your profile</h3><div class="field"><label>Name</label><input id="profileName" placeholder="Your name"></div><div class="field"><label>Preferred units</label><select id="profileUnits"><option value="kg">Kilograms / centimetres</option><option value="lb">Pounds / inches</option></select></div><button class="btn primary" onclick="saveProfile()">Save profile</button></div><div class="card"><h3>Account</h3><p class="notice" id="signedInEmail">Signed in</p><button class="btn danger" id="signOut" type="button">Sign out</button></div><div class="card"><h3>Data & privacy</h3><p class="notice">When you sign in, your Forged data is saved to your private Firebase account and can sync across devices. Export a backup regularly as an extra precaution.</p><div class="row"><button class="btn" onclick="exportData()">Download backup</button><button class="btn danger" onclick="clearData()">Delete all local data</button></div><hr style="border-color:var(--line);margin:18px 0"><h3>Cloud sync setup</h3><p class="notice">Forged uses its own Firebase project for account sign-in and cloud data. Your fitness records are stored under your individual account.</p></div></div>
 </section>
 <section id="prs" class="page">
 <div class="section-head"><div><div class="tag">PERFORMANCE MILESTONES</div><h2>Personal records</h2><p class="notice">Your best lifts, automatically detected after each saved workout.</p></div></div>
@@ -249,7 +254,7 @@ nav();renderAll();if("serviceWorker" in navigator)window.addEventListener("load"
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyAUlQxkd7h0H-fBpzyktj_dq6S2naXrlgo",
@@ -269,26 +274,27 @@ window.forgedCloudSave=(data)=>{
  clearTimeout(saveTimer);
  saveTimer=setTimeout(async()=>{try{await setDoc(userDoc(),{data,updatedAt:serverTimestamp()},{merge:true});el('syncState').textContent='Cloud synced';}catch(e){el('syncState').textContent='Sync error';message('Cloud save failed: '+e.message);}},700);
 };
-el('accountBtn').addEventListener('click',()=>{panel.style.display=panel.style.display==='none'?'block':'none';});
-el('closeAccount').addEventListener('click',()=>panel.style.display='none');
 el('createAccount').addEventListener('click',async()=>{const email=el('accountEmail').value.trim(),password=el('accountPassword').value;if(!email||password.length<6){message('Enter a valid email and a password of at least 6 characters.');return;}try{await createUserWithEmailAndPassword(auth,email,password);message('Account created.');}catch(e){message(e.message);}});
-el('signIn').addEventListener('click',async()=>{const email=el('accountEmail').value.trim(),password=el('accountPassword').value;if(!email||!password){message('Enter your email and password.');return;}try{await signInWithEmailAndPassword(auth,email,password);message('Signed in.');}catch(e){message(e.message);}});
-el('signOut').addEventListener('click',async()=>{try{await signOut(auth);message('Signed out.');}catch(e){message(e.message);}});
+el('signIn').addEventListener('click',async()=>{const email=el('accountEmail').value.trim(),password=el('accountPassword').value;if(!email||!password){message('Enter your email and password.');return;}try{await signInWithEmailAndPassword(auth,email,password);}catch(e){message(e.message);}});
+el('signOut').addEventListener('click',async()=>{try{await signOut(auth);el('accountPassword').value='';}catch(e){message(e.message);}});
+await setPersistence(auth,browserLocalPersistence);
 onAuthStateChanged(auth,async user=>{
  activeUser=user;
- if(!user){el('syncState').textContent='Signed out';el('signOut').style.display='none';message('Your current data remains on this device until you sign in.');return;}
- el('syncState').textContent='Loading cloud';el('signOut').style.display='inline-block';
+ const gate=el('authGate'),appShell=el('forgedApp');
+ if(!user){gate.style.display='grid';appShell.style.display='none';el('accountMessage').textContent='Sign in or create an account to continue.';el('syncState').textContent='Signed out';return;}
+ gate.style.display='none';appShell.style.display='block';el('signedInEmail').textContent='Signed in as '+user.email;el('syncState').textContent='Loading cloud';
  try{
   const snap=await getDoc(userDoc());
   if(snap.exists()&&snap.data().data){
    const cloud=snap.data().data;
-   const hasLocal=!!localStorage.getItem('forgedData')&&JSON.parse(localStorage.getItem('forgedData')||'{}').workouts?.length;
-   if(hasLocal&&confirm('A cloud backup exists. Press OK to load the cloud data, or Cancel to keep this device data and upload it to the cloud.')){
+   const localRaw=localStorage.getItem('forgedData');
+   const localData=localRaw?JSON.parse(localRaw):null;
+   const hasLocal=!!(localData&&(localData.workouts?.length||localData.measurements?.length||localData.goals?.length||localData.programmes?.length));
+   if(hasLocal&&confirm('A cloud backup exists. Press OK to load cloud data, or Cancel to keep this device data and upload it to the cloud.')){
     applyingCloud=true;localStorage.setItem('forgedData',JSON.stringify(cloud));db={...blank(),...cloud};renderAll();applyingCloud=false;
    }else if(!hasLocal){applyingCloud=true;localStorage.setItem('forgedData',JSON.stringify(cloud));db={...blank(),...cloud};renderAll();applyingCloud=false;}
-   else {await setDoc(userDoc(),{data:db,updatedAt:serverTimestamp()},{merge:true});}
+   else{await setDoc(userDoc(),{data:db,updatedAt:serverTimestamp()},{merge:true});}
   }else{await setDoc(userDoc(),{data:db,updatedAt:serverTimestamp()},{merge:true});}
-  el('syncState').textContent='Cloud synced';message('Signed in as '+user.email+'. Your data is syncing to your private account.');
+  el('syncState').textContent='Cloud synced';
  }catch(e){applyingCloud=false;el('syncState').textContent='Sync error';message('Could not load cloud data: '+e.message);}
-});
-</script></body></html>
+});</script></body></html>
